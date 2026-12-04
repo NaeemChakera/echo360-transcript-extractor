@@ -22,7 +22,8 @@ def icon(size, ring=True):
         span = 360 / n
         for k in range(n):
             start = -90 - span / 2 + k * span + gap / 2
-            arc_segment(d, c, S * 0.405, S * 0.12, start, start + span - gap)
+            # drawn wider than needed; the outer part is cut off by the circle mask below
+            arc_segment(d, c, S * 0.44, S * 0.17, start, start + span - gap)
         # small dots between ring and text, one per gap
         for k in range(n):
             a = math.radians(-90 + span / 2 + k * span)
@@ -37,6 +38,14 @@ def icon(size, ring=True):
     for i, f in enumerate(lines):
         y = c + (i - 1) * step - h / 2
         d.rounded_rectangle([x0, y, x0 + S * f, y + h], radius=h / 2, fill=color)
+    if ring:
+        # "Select a circle, invert, delete": keep only what's inside a perfect circle,
+        # so the outer edge of the icon is one smooth circle.
+        R = S * 0.47
+        mask = Image.new('L', (S, S), 0)
+        ImageDraw.Draw(mask).ellipse([c - R, c - R, c + R, c + R], fill=255)
+        alpha = Image.composite(im.getchannel('A'), Image.new('L', (S, S), 0), mask)
+        im.putalpha(alpha)
     return im.resize((size, size), Image.LANCZOS)
 
 if __name__ == '__main__':

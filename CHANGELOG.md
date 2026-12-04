@@ -1,3 +1,4 @@
+## 1.0.6 – icon outer edge clipped to a perfect circle.
 ## 1.0.5 – new icon: red ring of rounded segments around transcript lines.
 ## 1.0.4 – red circle icon; ZIP is named "<course> - Transcript pack <latest lecture date>.zip"; fixed files saving as "download" when another download extension is installed.
 ## 1.0.3 – summary page after each download: what was saved, which lectures had no transcript and why, study-with-AI tips, and a rate/support card.
