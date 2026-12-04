@@ -1,3 +1,4 @@
+## 1.0.9 – icon: inner ring around the transcript lines.
 ## 1.0.8 – icon: slimmer segments and smaller dots.
 ## 1.0.7 – icon: half-oval segments on a circular rim, with dots between them.
 ## 1.0.6 – icon outer edge clipped to a perfect circle.

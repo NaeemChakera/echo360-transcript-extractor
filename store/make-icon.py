@@ -40,7 +40,10 @@ def icon(size, ring=True):
             x, y = c + S * 0.31 * math.cos(a), c + S * 0.31 * math.sin(a)
             r = S * 0.032
             d.ellipse([x - r, y - r, x + r, y + r], fill=RED)
-        lines, h, x0, step = [0.30, 0.30, 0.19], S * 0.06, c - S * 0.15, S * 0.105
+        # inner solid ring framing the transcript lines
+        ri, wi = S * 0.225, S * 0.042
+        d.ellipse([c - ri, c - ri, c + ri, c + ri], outline=RED, width=int(wi))
+        lines, h, x0, step = [0.24, 0.24, 0.15], S * 0.05, c - S * 0.12, S * 0.085
     else:  # 16px: solid circle so it stays readable
         d.ellipse([0, 0, S - 1, S - 1], fill=RED)
         lines, h, x0, step = [0.56, 0.56, 0.36], S * 0.11, c - S * 0.28, S * 0.2
