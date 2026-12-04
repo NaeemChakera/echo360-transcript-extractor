@@ -1,4 +1,6 @@
 # Generates the extension icons: a red ring of rounded segments with
+# NOTE: the current icons come from store/icon-source.png (Naeem’s design).
+# Running this script overwrites them with the generated icon.
 # transcript "text lines" in the middle. Run: python3 store/make-icon.py
 import math
 from PIL import Image, ImageDraw
