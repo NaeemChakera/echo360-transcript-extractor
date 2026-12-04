@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Echo360 Transcript Extractor",
   "short_name": "Echo360 Transcripts",
-  "version": "1.0.11",
+  "version": "1.1.0",
   "description": "Download every Echo360 lecture transcript in a course as one ZIP. Works inside Canvas and other LMSs, at any university on Echo360.",
   "author": "Naeem Chakera",
   "permissions": [
@@ -47,5 +47,21 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/icon32.png"
+      ],
+      "matches": [
+        "*://*.echo360.org/*",
+        "*://*.echo360.org.uk/*",
+        "*://*.echo360.org.au/*",
+        "*://*.echo360.net.au/*",
+        "*://*.echo360.ca/*",
+        "*://*.echo360.com/*",
+        "*://*.echo360.net/*"
+      ]
+    }
+  ]
 }

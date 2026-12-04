@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const F = require('./fixtures.js');
 
-const MODE = process.argv[2] || 'syllabus'; // 'syllabus' | 'dom' (syllabus returns HTML shell)
+const MODE = process.argv[2] || 'syllabus'; // 'syllabus' | 'dom' (syllabus returns HTML shell) | 'button' (page button)
 const EXT = path.resolve(__dirname, '../extension');
 const hits = [];
 
@@ -78,18 +78,30 @@ const server = http.createServer((req, res) => {
     await page.frameLocator('#tool').locator('h1').waitFor();
     await page.waitForTimeout(500);
 
-    const tabId = await sw.evaluate(async () => Math.max(...(await chrome.tabs.query({})).map((t) => t.id)));
-    const popup = await ctx.newPage();
-    await popup.goto(`chrome-extension://${extId}/popup.html?tabId=${tabId}`);
-    await popup.waitForFunction(() => !document.getElementById('start').disabled, null, { timeout: 10000 });
-    console.log('detected course:', await popup.textContent('#course'));
-    await popup.check('input[value=vtt]');
-    await popup.check('#combined');
-    await popup.click('#start');
-    await popup.waitForFunction(() => /Saved|error|None|No /.test(document.getElementById('progress-text').textContent) &&
-      document.getElementById('progress').className.match(/ok|err/), null, { timeout: 30000 });
-    console.log('popup says:', await popup.textContent('#progress-text'));
-    console.log('counts:', await popup.textContent('#progress-counts'));
+    if (MODE === 'button') {
+      // Use the button the extension adds to the Echo360 course page (inside the Canvas iframe).
+      const btn = page.frameLocator('#tool').locator('#echo-tx-button .main');
+      await btn.waitFor({ timeout: 10000 });
+      console.log('page button:', (await btn.textContent()).trim());
+      if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'page-button.png') });
+      await btn.click();
+      await page.frameLocator('#tool').locator('#echo-tx-button .main.ok').waitFor({ timeout: 30000 });
+      console.log('popup says:', (await btn.textContent()).trim());
+      if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'page-button-done.png') });
+    } else {
+      const tabId = await sw.evaluate(async () => Math.max(...(await chrome.tabs.query({})).map((t) => t.id)));
+      const popup = await ctx.newPage();
+      await popup.goto(`chrome-extension://${extId}/popup.html?tabId=${tabId}`);
+      await popup.waitForFunction(() => !document.getElementById('start').disabled, null, { timeout: 10000 });
+      console.log('detected course:', await popup.textContent('#course'));
+      await popup.check('input[value=vtt]');
+      await popup.check('#combined');
+      await popup.click('#start');
+      await popup.waitForFunction(() => /Saved|error|None|No /.test(document.getElementById('progress-text').textContent) &&
+        document.getElementById('progress').className.match(/ok|err/), null, { timeout: 30000 });
+      console.log('popup says:', await popup.textContent('#progress-text'));
+      console.log('counts:', await popup.textContent('#progress-counts'));
+    }
 
     const items = await sw.evaluate(async () => {
       for (let i = 0; i < 50; i++) {

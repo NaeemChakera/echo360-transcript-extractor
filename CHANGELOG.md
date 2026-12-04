@@ -1,3 +1,4 @@
+## 1.1.0 – "Download transcripts" button in the top-right of the Echo360 course page (also inside Canvas). Uses the formats chosen in the popup and shows progress on the button.
 ## 1.0.11 – Naeem’s own icon design.
 ## 1.0.10 – icon: rounded segments lightly trimmed to a circle, bigger oval dots between them, no inner ring.
 ## 1.0.9 – icon: inner ring around the transcript lines.

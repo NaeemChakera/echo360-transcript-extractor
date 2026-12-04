@@ -27,7 +27,7 @@ It also works in Edge, Brave and Arc, which run Chrome extensions.
 ## Use
 
 1. Open your course in Canvas and click the course's **Echo360** link. Some schools label it "Lecture Capture" or "Recordings". Wait until the list of recordings appears.
-2. Click the extension icon.
+2. Click the **Download transcripts** button in the top-right of the Echo360 course page, or click the extension icon. The icon lets you choose formats, and the page button uses whatever you picked there last.
 3. Pick your formats and click **Download all transcripts (.zip)**.
 
 You can close the popup while it works; the download keeps going.

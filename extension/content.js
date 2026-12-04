@@ -182,6 +182,7 @@
 
   function report() {
     job.updatedAt = Date.now();
+    updateButton(job);
     try {
       chrome.runtime.sendMessage({ type: 'echoTx:progress', state: job }).catch(() => {});
     } catch (_) {
@@ -331,6 +332,109 @@
     }
     return false;
   });
+
+  // ------------------------------------------------------- page button --
+  // A "Download transcripts" button in the top-right of the Echo360 course
+  // page (also inside the Echo360 frame that Canvas embeds). Same job as the
+  // popup's button, using the formats chosen in the popup.
+
+  const OPTION_DEFAULTS = { formats: ['txt'], combined: false, speakers: true };
+  let ui = null;
+  let resetTimer = null;
+
+  function buildButton() {
+    const host = document.createElement('div');
+    host.id = 'echo-tx-button';
+    host.style.cssText = 'position:fixed;top:12px;right:16px;z-index:2147483646;';
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+      <style>
+        :host { all: initial; }
+        .wrap { display: flex; align-items: center; gap: 4px; font: 600 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        .main {
+          display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+          background: #1e4d2b; color: #fff; border: 0; border-radius: 8px;
+          padding: 9px 14px 9px 10px; font: inherit; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+        }
+        .main:hover:not(:disabled) { background: #183a21; }
+        .main:disabled { cursor: default; opacity: .92; }
+        .main:focus-visible, .close:focus-visible { outline: 2px solid #c8c372; outline-offset: 2px; }
+        .icon { width: 20px; height: 20px; border-radius: 50%; background: #fff; padding: 1px; box-sizing: border-box; }
+        .ok { background: #15803d; }
+        .err { background: #b91c1c; }
+        .close {
+          width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer;
+          background: rgba(0,0,0,.45); color: #fff; font: 700 14px/22px system-ui, sans-serif; padding: 0;
+          opacity: 0; transition: opacity .15s;
+        }
+        .wrap:hover .close, .close:focus-visible { opacity: 1; }
+      </style>
+      <div class="wrap">
+        <button class="main" type="button" title="Download every transcript in this course as a ZIP">
+          <img class="icon" alt="" src="${chrome.runtime.getURL('icons/icon32.png')}">
+          <span class="label">Download transcripts</span>
+        </button>
+        <button class="close" type="button" aria-label="Hide this button until the page reloads" title="Hide">×</button>
+      </div>`;
+    const main = root.querySelector('.main');
+    const label = root.querySelector('.label');
+    main.addEventListener('click', async () => {
+      if (job) return;
+      let options = OPTION_DEFAULTS;
+      try {
+        options = { ...OPTION_DEFAULTS, ...(await chrome.storage.sync.get(OPTION_DEFAULTS)) };
+      } catch (_) {}
+      runJob(options);
+    });
+    root.querySelector('.close').addEventListener('click', () => {
+      host.remove();
+      ui = { hidden: true };
+    });
+    return { host, main, label };
+  }
+
+  function setButton(text, kind = '', busy = false) {
+    if (!ui || ui.hidden) return;
+    ui.label.textContent = text;
+    ui.main.disabled = busy;
+    ui.main.classList.toggle('ok', kind === 'ok');
+    ui.main.classList.toggle('err', kind === 'err');
+  }
+
+  function updateButton(state) {
+    if (!ui || ui.hidden || !state) return;
+    clearTimeout(resetTimer);
+    if (state.phase === 'listing') setButton('Finding recordings…', '', true);
+    else if (state.phase === 'fetching') setButton(`Downloading ${state.processed}/${state.total}…`, '', true);
+    else if (state.phase === 'zipping') setButton('Building ZIP…', '', true);
+    else if (state.phase === 'done') setButton(`Saved ${state.found} transcript${state.found === 1 ? '' : 's'} ✓`, 'ok');
+    else if (state.phase === 'error') {
+      setButton('Download failed', 'err');
+      ui.main.title = state.message || '';
+    }
+    if (state.phase === 'done' || state.phase === 'error') {
+      resetTimer = setTimeout(() => {
+        setButton('Download transcripts');
+        ui.main.title = 'Download every transcript in this course as a ZIP';
+      }, 8000);
+    }
+  }
+
+  // Echo360 is a single-page app, so check the URL as the user navigates.
+  function syncButton() {
+    if (ui && ui.hidden) return;
+    const onCourse = SECTION_RE.test(location.pathname) && !!document.body;
+    if (onCourse && !ui) {
+      ui = buildButton();
+      document.body.appendChild(ui.host);
+      if (job) updateButton(job);
+    } else if (!onCourse && ui) {
+      ui.host.remove();
+      ui = null;
+    }
+  }
+  syncButton();
+  setInterval(syncButton, 1000);
 
   globalThis.EchoTxContent = { probe, runJob };
 })();
