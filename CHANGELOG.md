@@ -1,3 +1,4 @@
+## 1.1.2 – red theme matching the icon (popup, summary page and page button), with separate light and dark versions that follow the device setting.
 ## 1.1.1 – page button sits left of Echo360’s settings and profile icons instead of covering them; shows the error text when a download fails; tells you to reload the page after the extension is updated.
 ## 1.1.0 – "Download transcripts" button in the top-right of the Echo360 course page (also inside Canvas). Uses the formats chosen in the popup and shows progress on the button.
 ## 1.0.11 – Naeem’s own icon design.

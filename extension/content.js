@@ -359,15 +359,25 @@
         .wrap { display: flex; align-items: center; gap: 4px; font: 600 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
         .main {
           display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
-          background: #1e4d2b; color: #fff; border: 0; border-radius: 8px;
+          background: #e11e30; color: #fff; border: 0; border-radius: 8px;
           padding: 9px 14px 9px 10px; font: inherit; box-shadow: 0 2px 8px rgba(0,0,0,.25);
         }
-        .main:hover:not(:disabled) { background: #183a21; }
+        .main:hover:not(:disabled) { background: #c41a2a; }
         .main:disabled { cursor: default; opacity: .92; }
-        .main:focus-visible, .close:focus-visible { outline: 2px solid #c8c372; outline-offset: 2px; }
+        .main:focus-visible, .close:focus-visible { outline: 2px solid #1f1718; outline-offset: 2px; }
         .icon { width: 20px; height: 20px; border-radius: 50%; background: #fff; padding: 1px; box-sizing: border-box; }
-        .ok { background: #15803d; }
-        .err { background: #b91c1c; }
+        .main.ok, .main.ok:hover:not(:disabled) { background: #15803d; }
+        /* failure: white with a red outline, so it doesn't look like the normal red button */
+        .main.err, .main.err:hover:not(:disabled) { background: #fff; color: #b3121f; box-shadow: inset 0 0 0 2px #e11e30, 0 2px 8px rgba(0,0,0,.25); }
+        @media (prefers-color-scheme: dark) {
+          .main { box-shadow: 0 2px 10px rgba(0,0,0,.6); }
+          .main:hover:not(:disabled) { background: #f03a4a; }
+          .main:focus-visible, .close:focus-visible { outline-color: #fff; }
+          .main.ok, .main.ok:hover:not(:disabled) { background: #16a34a; }
+          .main.err, .main.err:hover:not(:disabled) { background: #2a1214; color: #ff7a84; box-shadow: inset 0 0 0 2px #e11e30; }
+          .msg { background: #2a1214; color: #ffd6da; border-color: #7f1d1d; }
+          .close { background: rgba(255,255,255,.25); }
+        }
         .close {
           width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer;
           background: rgba(0,0,0,.45); color: #fff; font: 700 14px/22px system-ui, sans-serif; padding: 0;

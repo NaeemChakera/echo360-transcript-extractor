@@ -70,6 +70,7 @@ const server = http.createServer((req, res) => {
       '--no-proxy-server',
     ],
     acceptDownloads: true,
+    colorScheme: process.env.COLOR === 'dark' ? 'dark' : 'light',
     downloadsPath: dlDir,
   });
   try {
@@ -99,11 +100,11 @@ const server = http.createServer((req, res) => {
       });
       if (overlap.length) throw new Error(`Page button overlaps: ${overlap.join(', ')}`);
       console.log('page button clear of the gear and avatar');
-      if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'page-button.png') });
+      if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, `page-button-${process.env.COLOR || 'light'}.png`), clip: { x: 0, y: 60, width: 820, height: 80 } });
       await btn.click();
       await page.frameLocator('#tool').locator('#echo-tx-button .main.ok').waitFor({ timeout: 30000 });
       console.log('popup says:', (await btn.textContent()).trim());
-      if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'page-button-done.png') });
+      if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, `page-button-done-${process.env.COLOR || 'light'}.png`), clip: { x: 0, y: 60, width: 820, height: 80 } });
     } else {
       const tabId = await sw.evaluate(async () => Math.max(...(await chrome.tabs.query({})).map((t) => t.id)));
       const popup = await ctx.newPage();
@@ -117,6 +118,10 @@ const server = http.createServer((req, res) => {
         document.getElementById('progress').className.match(/ok|err/), null, { timeout: 30000 });
       console.log('popup says:', await popup.textContent('#progress-text'));
       console.log('counts:', await popup.textContent('#progress-counts'));
+      if (process.env.SHOT_DIR) {
+        await popup.setViewportSize({ width: 340, height: await popup.evaluate(() => document.body.scrollHeight) });
+        await popup.screenshot({ path: path.join(process.env.SHOT_DIR, `popup-${process.env.COLOR || 'light'}.png`) });
+      }
     }
 
     const items = await sw.evaluate(async () => {
