@@ -215,6 +215,7 @@
       found: 0,
       missing: [],
       failed: [],
+      skipped: [],
       startedAt: Date.now(),
     };
     report();
@@ -243,9 +244,11 @@
             job.found++;
           } else {
             job.missing.push(`${label(lesson)} (${reason})`);
+            job.skipped.push({ name: lesson.name, date: T.dateLabel(lesson.date), reason });
           }
         } catch (e) {
           job.failed.push(`${label(lesson)}: ${e.message}`);
+          job.skipped.push({ name: lesson.name, date: T.dateLabel(lesson.date), reason: 'error', detail: e.message });
           if (/401/.test(e.message)) job.authError = e.message;
         }
         job.processed++;
@@ -272,7 +275,17 @@
         failed: job.failed,
       });
       const zipName = `${T.sanitizeFilename(job.course, 80)} - Echo360 transcripts.zip`;
-      const res = await chrome.runtime.sendMessage({ type: 'echoTx:saveZip', zipName, files });
+      const summary = {
+        course: job.course,
+        source: location.href,
+        total: lessons.length,
+        found: job.found,
+        skipped: job.skipped,
+        formats: (options.formats && options.formats.length ? options.formats : ['txt']).filter((f) => T.FORMATS[f]),
+        combined: !!options.combined,
+        files: files.length,
+      };
+      const res = await chrome.runtime.sendMessage({ type: 'echoTx:saveZip', zipName, files, summary });
       if (!res || !res.ok) throw new Error((res && res.error) || 'Could not save the ZIP file.');
 
       job.phase = 'done';

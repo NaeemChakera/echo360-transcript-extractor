@@ -11,12 +11,19 @@ function safeName(name) {
   return s.toLowerCase().endsWith('.zip') ? s : `${s}.zip`;
 }
 
-async function saveZip({ zipName, files }) {
+async function saveZip({ zipName, files, summary }) {
   if (!Array.isArray(files) || !files.length) throw new Error('Nothing to save.');
   const bytes = await buildZip(files);
   const url = `data:application/zip;base64,${toBase64(bytes)}`;
   const filename = safeName(zipName);
   const downloadId = await chrome.downloads.download({ url, filename, conflictAction: 'uniquify', saveAs: false });
+
+  // Remember what happened so the summary page (done.html) can show it.
+  const result = { ...(summary || {}), downloadId, filename, bytes: bytes.length, savedAt: Date.now() };
+  await chrome.storage.local.set({ lastResult: result }).catch(() => {});
+  const { showSummary = true } = await chrome.storage.local.get('showSummary').catch(() => ({}));
+  if (showSummary) chrome.tabs.create({ url: 'done.html' }).catch(() => {});
+
   return { ok: true, downloadId, filename, bytes: bytes.length };
 }
 

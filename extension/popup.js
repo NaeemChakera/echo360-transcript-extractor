@@ -102,6 +102,7 @@ function renderJob(state) {
       return li;
     })
   );
+  $('summary-link').hidden = state.phase !== 'done';
   const running = !['done', 'error'].includes(state.phase);
   $('start').disabled = running || !target || !target.sectionId;
   $('start').textContent = running ? 'Downloading…' : 'Download all transcripts (.zip)';
@@ -125,6 +126,11 @@ $('start').addEventListener('click', async () => {
   } catch (e) {
     renderJob({ phase: 'error', message: e.message || String(e) });
   }
+});
+
+$('summary-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: 'done.html' });
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {

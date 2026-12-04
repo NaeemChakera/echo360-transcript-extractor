@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transcripts saved</title>
+    <link rel="icon" href="icons/icon32.png" />
+    <link rel="stylesheet" href="done.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="icons/icon48.png" alt="" width="28" height="28" />
+      <span>Echo360 Transcript Extractor</span>
+    </header>
+
+    <main>
+      <section id="empty" class="panel" hidden>
+        <h1>No downloads yet</h1>
+        <p class="muted">Open a course’s Echo360 recordings, click the extension icon and press Download. A summary will show up here.</p>
+      </section>
+
+      <section id="hero" class="hero" hidden>
+        <div>
+          <p class="eyebrow" id="hero-course"></p>
+          <h1 id="hero-title">Your transcripts are saved</h1>
+          <p id="hero-sub"></p>
+          <p class="file" id="hero-file"></p>
+        </div>
+        <div class="hero-actions">
+          <button id="show-folder" class="btn btn-light">Show in folder</button>
+        </div>
+      </section>
+
+      <div id="grid" class="grid" hidden>
+        <div class="col">
+          <section class="panel">
+            <h2>Study with AI</h2>
+            <ol class="steps">
+              <li>
+                <h3>Unzip the file</h3>
+                <p class="muted">Right-click the ZIP and choose <em>Extract All…</em></p>
+              </li>
+              <li>
+                <h3>Add the transcripts to your AI tool</h3>
+                <p class="muted" id="upload-tip"></p>
+                <div class="chips">
+                  <a class="chip" href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a>
+                  <a class="chip" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
+                  <a class="chip" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+                  <a class="chip" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+                </div>
+              </li>
+              <li>
+                <h3>Try a prompt</h3>
+                <ul id="prompts" class="prompts"></ul>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <div class="col">
+          <section class="panel">
+            <h2>In the ZIP</h2>
+            <ul id="contents" class="rows"></ul>
+          </section>
+
+          <section id="skipped-panel" class="panel" hidden>
+            <h2>Not included <span class="count" id="skipped-count"></span></h2>
+            <p class="muted small">These recordings had nothing to download. They’re also listed in <code>_download report.txt</code>.</p>
+            <ul id="skipped" class="rows skipped"></ul>
+          </section>
+
+          <section id="support" class="panel support">
+            <h2>Did this save you time?</h2>
+            <p class="muted">Echo360 Transcript Extractor is free, with no ads and no tracking. A quick rating helps other students find it.</p>
+            <div class="btn-row">
+              <a id="rate" class="btn btn-primary" target="_blank" rel="noopener">★ Rate it</a>
+              <a id="coffee" class="btn btn-gold" target="_blank" rel="noopener" hidden>☕ Buy me a coffee</a>
+            </div>
+            <div class="links">
+              <a id="report" target="_blank" rel="noopener">Something missing? Report a problem</a>
+              <button id="dont-show" class="link">Don’t open this page automatically</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script src="done.js"></script>
+  </body>
+</html>

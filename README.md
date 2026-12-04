@@ -32,6 +32,8 @@ It also works in Edge, Brave and Arc, which run Chrome extensions.
 
 You can close the popup while it works; the download keeps going.
 
+When the ZIP is saved, a summary page opens. It shows what was saved, lists any lectures that had no transcript (and why), and gives tips for studying with an AI tool. You can turn this page off from the page itself, and reopen it any time from the popup's **See summary** link.
+
 ### What's in the ZIP
 
 ```

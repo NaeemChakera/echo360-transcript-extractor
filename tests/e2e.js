@@ -99,6 +99,21 @@ const server = http.createServer((req, res) => {
       return chrome.downloads.search({});
     });
     const item = items[0];
+    // The summary page should open in a new tab after the ZIP is saved.
+    const done = ctx.pages().find((p) => p.url().endsWith('/done.html')) || (await ctx.waitForEvent('page', { timeout: 5000 }));
+    await done.waitForSelector('#hero:not([hidden])');
+    console.log('summary page:', await done.textContent('#hero-title'), '|', (await done.textContent('#hero-sub')).trim());
+    console.log('not included:', await done.$$eval('#skipped li', (els) => els.map((e) => e.innerText.replace(/\n/g, ' — '))));
+    if (process.env.SHOT_DIR) {
+      for (const [name, scheme] of [['done-light', 'light'], ['done-dark', 'dark']]) {
+        await done.emulateMedia({ colorScheme: scheme });
+        await done.setViewportSize({ width: 1280, height: 900 });
+        await done.screenshot({ path: path.join(process.env.SHOT_DIR, name + '.png'), fullPage: true });
+      }
+      await done.setViewportSize({ width: 390, height: 800 });
+      await done.emulateMedia({ colorScheme: 'light' });
+      await done.screenshot({ path: path.join(process.env.SHOT_DIR, 'done-phone.png'), fullPage: true });
+    }
     console.log('download:', item && item.filename, item && item.state);
     const listing = execFileSync('python3', ['-c', `import zipfile,sys
 z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None
