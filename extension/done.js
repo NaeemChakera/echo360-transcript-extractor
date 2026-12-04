@@ -5,7 +5,7 @@
 const LINKS = {
   rate: 'https://chromewebstore.google.com/detail/aphnjehinnlmbkjlkgjjmejkeaceaodp/reviews',
   report: 'https://chromewebstore.google.com/detail/aphnjehinnlmbkjlkgjjmejkeaceaodp/support',
-  coffee: '',
+  coffee: 'https://buymeacoffee.com/naeemchakera',
 };
 
 const FORMAT_LABELS = {
