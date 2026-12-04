@@ -20,30 +20,26 @@ def icon(size, ring=True):
     if ring:
         n = 8
         span = 360 / n
-        # Oval segments centered just inside the edge; the circle mask below
-        # cuts their outer half off, leaving a flat circular rim and an oval inner edge.
+        def oval(x, y, a, ra, rb):
+            # ellipse at (x, y): ra along the radius, rb across it
+            ux, uy = math.cos(a), math.sin(a)
+            vx, vy = -uy, ux
+            d.polygon([(x + ra * math.cos(t) * ux + rb * math.sin(t) * vx,
+                        y + ra * math.cos(t) * uy + rb * math.sin(t) * vy)
+                       for t in (2 * math.pi * i / 120 for i in range(120))], fill=RED)
+
+        # Oval segments; the circle mask below trims a little off their outer side,
+        # so the icon's edge is one smooth circle while the pieces stay rounded.
         for k in range(n):
             a = math.radians(-90 + k * span)
-            cx, cy = c + S * 0.455 * math.cos(a), c + S * 0.455 * math.sin(a)
-            ux, uy = math.cos(a), math.sin(a)      # radial direction
-            vx, vy = -uy, ux                        # tangential direction
-            ra, rb = S * 0.12, S * 0.098          # radial / tangential radii
-            pts = []
-            for i in range(120):
-                t = 2 * math.pi * i / 120
-                pts.append((cx + ra * math.cos(t) * ux + rb * math.sin(t) * vx,
-                            cy + ra * math.cos(t) * uy + rb * math.sin(t) * vy))
-            d.polygon(pts, fill=RED)
-        # dots sitting in the gaps between the ovals
+            r = S * 0.405
+            oval(c + r * math.cos(a), c + r * math.sin(a), a, S * 0.1, S * 0.097)
+        # oval dots in the gaps between the segments, pointing to the center
         for k in range(n):
             a = math.radians(-90 + span / 2 + k * span)
-            x, y = c + S * 0.31 * math.cos(a), c + S * 0.31 * math.sin(a)
-            r = S * 0.032
-            d.ellipse([x - r, y - r, x + r, y + r], fill=RED)
-        # inner solid ring framing the transcript lines
-        ri, wi = S * 0.225, S * 0.042
-        d.ellipse([c - ri, c - ri, c + ri, c + ri], outline=RED, width=int(wi))
-        lines, h, x0, step = [0.24, 0.24, 0.15], S * 0.05, c - S * 0.12, S * 0.085
+            r = S * 0.31
+            oval(c + r * math.cos(a), c + r * math.sin(a), a, S * 0.05, S * 0.034)
+        lines, h, x0, step = [0.28, 0.28, 0.18], S * 0.058, c - S * 0.14, S * 0.1
     else:  # 16px: solid circle so it stays readable
         d.ellipse([0, 0, S - 1, S - 1], fill=RED)
         lines, h, x0, step = [0.56, 0.56, 0.36], S * 0.11, c - S * 0.28, S * 0.2
