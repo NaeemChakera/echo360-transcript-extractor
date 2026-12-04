@@ -289,7 +289,13 @@
         combined: !!options.combined,
         files: files.length,
       };
-      const res = await chrome.runtime.sendMessage({ type: 'echoTx:saveZip', zipName, files, summary });
+      if (!extensionAlive()) throw new Error('The extension was updated. Reload this page and try again.');
+      let res;
+      try {
+        res = await chrome.runtime.sendMessage({ type: 'echoTx:saveZip', zipName, files, summary });
+      } catch (e) {
+        throw new Error(/context invalidated/i.test(e.message) ? 'The extension was updated. Reload this page and try again.' : `Couldn’t save the ZIP: ${e.message}`);
+      }
       if (!res || !res.ok) throw new Error((res && res.error) || 'Could not save the ZIP file.');
 
       job.phase = 'done';
@@ -368,6 +374,13 @@
           opacity: 0; transition: opacity .15s;
         }
         .wrap:hover .close, .close:focus-visible { opacity: 1; }
+        .msg {
+          position: absolute; top: calc(100% + 6px); right: 26px; max-width: 320px;
+          background: #fff; color: #7f1d1d; border: 1px solid #fecaca; border-radius: 8px;
+          padding: 8px 10px; font: 500 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          box-shadow: 0 4px 14px rgba(0,0,0,.18);
+        }
+        .msg[hidden] { display: none; }
       </style>
       <div class="wrap">
         <button class="main" type="button" title="Download every transcript in this course as a ZIP">
@@ -375,10 +388,12 @@
           <span class="label">Download transcripts</span>
         </button>
         <button class="close" type="button" aria-label="Hide this button until the page reloads" title="Hide">×</button>
-      </div>`;
+      </div>
+      <div class="msg" role="status" hidden></div>`;
     const main = root.querySelector('.main');
     const label = root.querySelector('.label');
     main.addEventListener('click', async () => {
+      if (!extensionAlive()) return location.reload();
       if (job) return;
       let options = OPTION_DEFAULTS;
       try {
@@ -390,7 +405,46 @@
       host.remove();
       ui = { hidden: true };
     });
-    return { host, main, label };
+    return { host, main, label, msg: root.querySelector('.msg') };
+  }
+
+  // After the extension is updated or reloaded, this copy of the script is cut
+  // off from the extension (it can still fetch, but can't save the ZIP).
+  function extensionAlive() {
+    try {
+      return !!(chrome.runtime && chrome.runtime.id);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Sit just left of the page's own top-right controls (e.g. Echo360's settings
+  // gear and profile picture) instead of covering them.
+  function placeButton() {
+    if (!ui || ui.hidden) return;
+    const W = window.innerWidth;
+    const found = [];
+    for (const el of document.querySelectorAll('button, a, [role="button"], img, svg, select, input')) {
+      if (ui.host.contains(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.height > 90 || r.width > W * 0.4) continue;
+      if (r.top < 0 || r.top > 140 || r.right < W * 0.6) continue;
+      found.push(r);
+    }
+    let top = 12;
+    let right = 16;
+    if (found.length) {
+      // the top-most row of controls on the right
+      const first = found.reduce((a, b) => (b.top < a.top ? b : a));
+      const mid = first.top + first.height / 2;
+      const row = found.filter((r) => Math.abs(r.top + r.height / 2 - mid) < 24);
+      const left = Math.min(...row.map((r) => r.left));
+      const h = ui.main.getBoundingClientRect().height || 38;
+      right = Math.max(8, W - left + 8);
+      top = Math.max(4, Math.round(mid - h / 2));
+    }
+    ui.host.style.top = `${top}px`;
+    ui.host.style.right = `${right}px`;
   }
 
   function setButton(text, kind = '', busy = false) {
@@ -404,6 +458,7 @@
   function updateButton(state) {
     if (!ui || ui.hidden || !state) return;
     clearTimeout(resetTimer);
+    ui.msg.hidden = true;
     if (state.phase === 'listing') setButton('Finding recordings…', '', true);
     else if (state.phase === 'fetching') setButton(`Downloading ${state.processed}/${state.total}…`, '', true);
     else if (state.phase === 'zipping') setButton('Building ZIP…', '', true);
@@ -411,9 +466,12 @@
     else if (state.phase === 'error') {
       setButton('Download failed', 'err');
       ui.main.title = state.message || '';
+      ui.msg.textContent = state.message || 'Something went wrong.';
+      ui.msg.hidden = false;
     }
     if (state.phase === 'done' || state.phase === 'error') {
       resetTimer = setTimeout(() => {
+        ui.msg.hidden = true;
         setButton('Download transcripts');
         ui.main.title = 'Download every transcript in this course as a ZIP';
       }, 8000);
@@ -423,6 +481,10 @@
   // Echo360 is a single-page app, so check the URL as the user navigates.
   function syncButton() {
     if (ui && ui.hidden) return;
+    if (!extensionAlive()) {
+      if (ui && !job) setButton('Extension updated – reload page');
+      return;
+    }
     const onCourse = SECTION_RE.test(location.pathname) && !!document.body;
     if (onCourse && !ui) {
       ui = buildButton();
@@ -432,7 +494,9 @@
       ui.host.remove();
       ui = null;
     }
+    placeButton();
   }
+  window.addEventListener('resize', placeButton);
   syncButton();
   setInterval(syncButton, 1000);
 

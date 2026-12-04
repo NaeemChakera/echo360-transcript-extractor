@@ -27,7 +27,12 @@ const server = http.createServer((req, res) => {
     if (p === `/section/${F.SECTION}/home`) {
       const rows = [F.L1, F.L2, F.L3, F.L4, F.L5].map((id, i) =>
         `<div class="class-row" data-test-lessonid="${id}"><span class="header">Lecture ${i + 1}</span></div>`).join('');
-      return send(200, 'text/html', `<title>Echo360</title><div class="course-section-header"><h1>BIOL 101 - Fall</h1></div>${rows}`);
+      const nav = `<nav style="display:flex;align-items:center;gap:16px;height:56px;padding:0 16px;border-bottom:1px solid #ddd">
+        <a href="#">Library</a><a href="#">Courses</a><span style="flex:1"></span>
+        <button id="gear" style="width:52px;height:38px">⚙</button>
+        <img id="avatar" alt="" width="36" height="36" style="border-radius:50%;background:#2d5">
+      </nav>`;
+      return send(200, 'text/html', `<title>Echo360</title><body style="margin:0">${nav}<div class="course-section-header"><h1>BIOL 101 - Fall</h1></div>${rows}</body>`);
     }
     if (p === `/section/${F.SECTION}/syllabus`) {
       if (MODE === 'dom') return send(200, 'text/html', '<div id="app"></div>');
@@ -83,6 +88,17 @@ const server = http.createServer((req, res) => {
       const btn = page.frameLocator('#tool').locator('#echo-tx-button .main');
       await btn.waitFor({ timeout: 10000 });
       console.log('page button:', (await btn.textContent()).trim());
+      const frame = page.frames().find((f) => f.url().includes('echo360.org'));
+      await frame.waitForTimeout(1200);
+      const overlap = await frame.evaluate(() => {
+        const host = document.getElementById('echo-tx-button').getBoundingClientRect();
+        return ['gear', 'avatar'].filter((id) => {
+          const r = document.getElementById(id).getBoundingClientRect();
+          return !(host.right <= r.left || host.left >= r.right || host.bottom <= r.top || host.top >= r.bottom);
+        });
+      });
+      if (overlap.length) throw new Error(`Page button overlaps: ${overlap.join(', ')}`);
+      console.log('page button clear of the gear and avatar');
       if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'page-button.png') });
       await btn.click();
       await page.frameLocator('#tool').locator('#echo-tx-button .main.ok').waitFor({ timeout: 30000 });
