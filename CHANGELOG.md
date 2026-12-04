@@ -1,3 +1,4 @@
+## 1.0.4 – red circle icon; ZIP is named "<course> - Transcript pack <latest lecture date>.zip"; fixed files saving as "download" when another download extension is installed.
 ## 1.0.3 – summary page after each download: what was saved, which lectures had no transcript and why, study-with-AI tips, and a rate/support card.
 ## 1.0.2 – author info and CSU green theme.
 ## 1.0.1 – removed unneeded permissions.

@@ -274,7 +274,10 @@
         missing: job.missing,
         failed: job.failed,
       });
-      const zipName = `${T.sanitizeFilename(job.course, 80)} - Echo360 transcripts.zip`;
+      // e.g. "2026FA-MATH-369-001- Linear Algebra I - Transcript pack 2026-11-30.zip"
+      // The date is the newest lecture inside, so students can tell which ZIP is most up to date.
+      const lastDate = ordered.map((r) => T.dateLabel(r.lesson.date)).filter(Boolean).sort().pop();
+      const zipName = `${T.sanitizeFilename(job.course, 80)} - Transcript pack${lastDate ? ' ' + lastDate : ''}.zip`;
       const summary = {
         course: job.course,
         source: location.href,

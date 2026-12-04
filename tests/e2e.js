@@ -68,8 +68,9 @@ const server = http.createServer((req, res) => {
     downloadsPath: dlDir,
   });
   try {
-    let [sw] = ctx.serviceWorkers();
-    if (!sw) sw = await ctx.waitForEvent('serviceworker');
+    const isOurs = (w) => w.url().endsWith('/background.js');
+    let sw = ctx.serviceWorkers().find(isOurs);
+    while (!sw) sw = isOurs((sw = await ctx.waitForEvent('serviceworker'))) ? sw : null;
     const extId = new URL(sw.url()).host;
 
     const page = await ctx.newPage();

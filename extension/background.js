@@ -2,6 +2,20 @@ import { buildZip, toBase64 } from './lib/zip.js';
 
 const key = (tabId) => `job:${tabId}`;
 
+// Chrome bug: if any other installed extension listens to
+// onDeterminingFilename (download managers and other Canvas downloaders do),
+// the filename passed to downloads.download() is dropped and the file is saved
+// as "download". Suggesting our own name here keeps it.
+let pendingFilename = null;
+chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+  if (item.byExtensionId === chrome.runtime.id && pendingFilename) {
+    suggest({ filename: pendingFilename, conflictAction: 'uniquify' });
+    pendingFilename = null;
+    return;
+  }
+  suggest();
+});
+
 function safeName(name) {
   const s = String(name || 'Echo360 transcripts.zip')
     .replace(/[\\/:*?"<>|\u0000-\u001f~]/g, '-')
@@ -16,6 +30,7 @@ async function saveZip({ zipName, files, summary }) {
   const bytes = await buildZip(files);
   const url = `data:application/zip;base64,${toBase64(bytes)}`;
   const filename = safeName(zipName);
+  pendingFilename = filename;
   const downloadId = await chrome.downloads.download({ url, filename, conflictAction: 'uniquify', saveAs: false });
 
   // Remember what happened so the summary page (done.html) can show it.

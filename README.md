@@ -37,7 +37,7 @@ When the ZIP is saved, a summary page opens. It shows what was saved, lists any 
 ### What's in the ZIP
 
 ```
-BIOL 101 - Echo360 transcripts.zip
+BIOL 101 - Transcript pack 2026-12-03.zip
 └── BIOL 101/
     ├── 01 - 2026-08-25 - Lecture 1 Intro.txt
     ├── 02 - 2026-08-27 - Lecture 2 Cells.txt

@@ -85,11 +85,11 @@ const png = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base6
     // ---- compose store images
     const icon = png(path.join(EXT, 'icons/icon128.png'));
     const css = `*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
-      .bg{position:absolute;inset:0;background:linear-gradient(135deg,#eef4ff 0%,#dbe7ff 55%,#c7d8ff 100%)}
+      .bg{position:absolute;inset:0;background:linear-gradient(135deg,#faf7f2 0%,#f3eee4 55%,#ebe4d6 100%)}
       .wrap{position:relative;display:flex;align-items:center;height:100%;padding:0 80px;gap:64px}
       .copy{flex:1}.copy h1{font-size:50px;line-height:1.1;margin:0 0 20px;letter-spacing:-.02em}
       .copy p{font-size:22px;line-height:1.5;color:#334155;margin:0 0 14px}
-      .pill{display:inline-block;background:#2563eb;color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:16px;margin-bottom:18px}
+      .pill{display:inline-block;background:#e32636;color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:16px;margin-bottom:18px}
       .shot{border-radius:14px;box-shadow:0 24px 60px rgba(15,23,42,.25);background:#fff;overflow:hidden}
       .tree{font:18px/1.75 ui-monospace,Menlo,Consolas,monospace;background:#0f172a;color:#e2e8f0;padding:28px 32px;border-radius:14px;box-shadow:0 24px 60px rgba(15,23,42,.3);width:560px;white-space:nowrap}
       .tree .d{color:#93c5fd}.tree .m{color:#94a3b8}`;
@@ -110,7 +110,7 @@ const png = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base6
     await render('screenshot-3.png', 1280, 800, `<div class="wrap"><div class="copy"><span class="pill">Organized for you</span>
       <h1>Named, dated and ready to search.</h1><p>Readable text, timestamped text, or .vtt / .srt caption files. Plus an optional single file with the whole course.</p>
       <p>A report lists any recording without a transcript.</p></div>
-      <div class="tree"><div class="d">📦 BIOL 101 - Echo360 transcripts.zip</div>
+      <div class="tree"><div class="d">📦 BIOL 101 - Transcript pack 2026-12-03.zip</div>
       <div class="d">&nbsp;└─ BIOL 101/</div><div>&nbsp;&nbsp;&nbsp;&nbsp;├─ 01 - 2026-08-25 - Lecture 1 Intro.txt</div>
       <div>&nbsp;&nbsp;&nbsp;&nbsp;├─ 02 - 2026-08-27 - Lecture 2 Cells.txt</div><div>&nbsp;&nbsp;&nbsp;&nbsp;├─ 03 - 2026-09-01 - Lecture 3 DNA.txt</div>
       <div class="m">&nbsp;&nbsp;&nbsp;&nbsp;├─ …</div><div>&nbsp;&nbsp;&nbsp;&nbsp;├─ All transcripts.txt</div><div>&nbsp;&nbsp;&nbsp;&nbsp;└─ _download report.txt</div></div></div>`);
@@ -121,7 +121,7 @@ const png = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base6
       <img src="${icon}" width="64" height="64" style="margin-bottom:14px"><div style="font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1">Echo360 Transcript Extractor</div>
       <div style="font-size:16px;color:#334155;margin-top:8px">Every lecture transcript in a course → one ZIP</div></div>`);
     await render('marquee-1400x560.png', 1400, 560, `<div class="wrap" style="padding:0 100px"><div class="copy">
-      <div style="display:flex;align-items:center;gap:20px;margin-bottom:22px"><img src="${icon}" width="88" height="88"><div style="font-size:26px;font-weight:700;color:#1e3a8a">Echo360 Transcript Extractor</div></div>
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:22px"><img src="${icon}" width="88" height="88"><div style="font-size:26px;font-weight:700;color:#9f1724">Echo360 Transcript Extractor</div></div>
       <h1 style="font-size:58px">Every lecture transcript.<br>One ZIP.</h1><p>Works inside Canvas and other LMSs, at any school on Echo360.</p></div>${popupImg('_popup-done.png', 470)}</div>`);
 
     // Store icon: 96px artwork with 16px transparent padding, per Web Store guidelines.
