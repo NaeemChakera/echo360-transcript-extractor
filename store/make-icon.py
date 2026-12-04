@@ -27,7 +27,7 @@ def icon(size, ring=True):
             cx, cy = c + S * 0.455 * math.cos(a), c + S * 0.455 * math.sin(a)
             ux, uy = math.cos(a), math.sin(a)      # radial direction
             vx, vy = -uy, ux                        # tangential direction
-            ra, rb = S * 0.13, S * 0.118          # radial / tangential radii
+            ra, rb = S * 0.12, S * 0.098          # radial / tangential radii
             pts = []
             for i in range(120):
                 t = 2 * math.pi * i / 120
@@ -37,8 +37,8 @@ def icon(size, ring=True):
         # dots sitting in the gaps between the ovals
         for k in range(n):
             a = math.radians(-90 + span / 2 + k * span)
-            x, y = c + S * 0.335 * math.cos(a), c + S * 0.335 * math.sin(a)
-            r = S * 0.036
+            x, y = c + S * 0.31 * math.cos(a), c + S * 0.31 * math.sin(a)
+            r = S * 0.032
             d.ellipse([x - r, y - r, x + r, y + r], fill=RED)
         lines, h, x0, step = [0.30, 0.30, 0.19], S * 0.06, c - S * 0.15, S * 0.105
     else:  # 16px: solid circle so it stays readable
