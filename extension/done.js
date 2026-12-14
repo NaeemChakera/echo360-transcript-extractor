@@ -2,9 +2,14 @@
 
 // Links shown in the "Did this save you time?" card.
 // Leave `coffee` empty to hide the Buy me a coffee button.
+// Firefox extension pages are moz-extension:// URLs; point those at the
+// Firefox Add-ons listing (its URL slug is set when the add-on is submitted).
+const IS_FIREFOX = location.protocol === 'moz-extension:';
+const AMO = 'https://addons.mozilla.org/firefox/addon/echo360-transcript-extractor/';
+const CWS = 'https://chromewebstore.google.com/detail/aphnjehinnlmbkjlkgjjmejkeaceaodp/';
 const LINKS = {
-  rate: 'https://chromewebstore.google.com/detail/aphnjehinnlmbkjlkgjjmejkeaceaodp/reviews',
-  report: 'https://chromewebstore.google.com/detail/aphnjehinnlmbkjlkgjjmejkeaceaodp/support',
+  rate: IS_FIREFOX ? `${AMO}reviews/` : `${CWS}reviews`,
+  report: IS_FIREFOX ? AMO : `${CWS}support`,
   coffee: 'https://buymeacoffee.com/naeemchakera',
 };
 
