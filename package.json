@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test tests/unit.test.js",
     "test:e2e": "node tests/e2e.js syllabus && node tests/e2e.js dom && node tests/e2e.js button",
-    "package": "cd extension && zip -r ../echo360-transcript-extractor.zip . -x '.*'"
+    "package": "cd extension && zip -r ../echo360-transcript-extractor.zip . -x '.*'",
+    "package:firefox": "node scripts/build-firefox.js",
+    "lint:firefox": "npx --yes web-ext@8 lint --source-dir dist/firefox"
   },
   "license": "MIT"
 }

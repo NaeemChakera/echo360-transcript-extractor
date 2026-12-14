@@ -46,8 +46,10 @@ async function findEchoFrame() {
 
 // ------------------------------------------------------------- rendering --
 
+// html is always a fixed string from this file, never page or course data.
 function showHelp(html) {
-  $('help').innerHTML = html;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  $('help').replaceChildren(...doc.body.childNodes);
   $('help').hidden = false;
 }
 

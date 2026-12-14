@@ -6,8 +6,9 @@ const key = (tabId) => `job:${tabId}`;
 // onDeterminingFilename (download managers and other Canvas downloaders do),
 // the filename passed to downloads.download() is dropped and the file is saved
 // as "download". Suggesting our own name here keeps it.
+// Firefox has no onDeterminingFilename and doesn't have this bug.
 let pendingFilename = null;
-chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+chrome.downloads.onDeterminingFilename?.addListener((item, suggest) => {
   if (item.byExtensionId === chrome.runtime.id && pendingFilename) {
     suggest({ filename: pendingFilename, conflictAction: 'uniquify' });
     pendingFilename = null;
@@ -28,7 +29,13 @@ function safeName(name) {
 async function saveZip({ zipName, files, summary }) {
   if (!Array.isArray(files) || !files.length) throw new Error('Nothing to save.');
   const bytes = await buildZip(files);
-  const url = `data:application/zip;base64,${toBase64(bytes)}`;
+  // Firefox's background page can make blob: URLs and refuses data: URLs in
+  // downloads.download(). Chrome's service worker can't make blob: URLs.
+  const canBlob = typeof URL.createObjectURL === 'function';
+  const url = canBlob
+    ? URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))
+    : `data:application/zip;base64,${toBase64(bytes)}`;
+  if (canBlob) setTimeout(() => URL.revokeObjectURL(url), 60_000);
   const filename = safeName(zipName);
   pendingFilename = filename;
   const downloadId = await chrome.downloads.download({ url, filename, conflictAction: 'uniquify', saveAs: false });

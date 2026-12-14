@@ -60,11 +60,19 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  // Firefox runs content-script fetch() with the extension's identity, so
+  // Echo360 may not treat it as the page. content.fetch() runs it as the page.
+  // Chrome has no content.fetch and its plain fetch already acts as the page.
+  const pageFetch =
+    typeof content !== 'undefined' && content && typeof content.fetch === 'function'
+      ? content.fetch.bind(content)
+      : fetch;
+
   async function get(url, accept) {
     for (let attempt = 0; ; attempt++) {
       let res;
       try {
-        res = await fetch(url, { credentials: 'include', headers: { Accept: accept } });
+        res = await pageFetch(url, { credentials: 'include', headers: { Accept: accept } });
       } catch (e) {
         if (attempt < 2) {
           await sleep(1000 * (attempt + 1));
@@ -353,7 +361,7 @@
     host.id = 'echo-tx-button';
     host.style.cssText = 'position:fixed;top:12px;right:16px;z-index:2147483646;';
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `
+    const tpl = new DOMParser().parseFromString(`
       <style>
         :host { all: initial; }
         .wrap { display: flex; align-items: center; gap: 4px; font: 600 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -394,12 +402,15 @@
       </style>
       <div class="wrap">
         <button class="main" type="button" title="Download every transcript in this course as a ZIP">
-          <img class="icon" alt="" src="${chrome.runtime.getURL('icons/icon32.png')}">
+          <img class="icon" alt="">
           <span class="label">Download transcripts</span>
         </button>
         <button class="close" type="button" aria-label="Hide this button until the page reloads" title="Hide">×</button>
       </div>
-      <div class="msg" role="status" hidden></div>`;
+      <div class="msg" role="status" hidden></div>`, 'text/html');
+    // <style> lands in the parsed document's head, the markup in its body.
+    root.replaceChildren(...tpl.head.childNodes, ...tpl.body.childNodes);
+    root.querySelector('.icon').src = chrome.runtime.getURL('icons/icon32.png');
     const main = root.querySelector('.main');
     const label = root.querySelector('.label');
     main.addEventListener('click', async () => {

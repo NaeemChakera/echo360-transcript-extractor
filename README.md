@@ -1,6 +1,6 @@
 # Echo360 Transcript Extractor
 
-A Chrome extension that downloads **every transcript in an Echo360 course** as one ZIP file. It doesn't download any video. The Chrome Extension is now on the Chrome Web Store at https://chromewebstore.google.com/detail/aphnjehinnlmbkjlkgjjmejkeaceaodp?utm_source=item-share-cb.
+A Chrome and Firefox extension that downloads **every transcript in an Echo360 course** as one ZIP file. It doesn't download any video. The Chrome Extension is now on the Chrome Web Store at https://chromewebstore.google.com/detail/aphnjehinnlmbkjlkgjjmejkeaceaodp?utm_source=item-share-cb.
 
 It works at any school that uses Echo360's cloud service:
 
@@ -23,6 +23,14 @@ It also works no matter how you open Echo360: inside **Canvas**, Moodle, Blackbo
 5. Pin the extension (click the puzzle-piece icon, then the pin).
 
 It also works in Edge, Brave and Arc, which run Chrome extensions.
+
+### Firefox (temporary install for testing)
+
+1. Run `npm run package:firefox`. This builds `dist/firefox/` with the Firefox manifest.
+2. Open `about:debugging#/runtime/this-firefox` in Firefox 140 or newer.
+3. Click **Load Temporary Add-on…** and choose `dist/firefox/manifest.json`.
+
+Firefox removes temporary add-ons when it restarts. For a permanent install, the ZIP the same command makes goes to [addons.mozilla.org](https://addons.mozilla.org/developers/).
 
 ## Use
 
@@ -83,6 +91,8 @@ The extension makes 4 requests at a time and retries on rate limits.
 npm test            # unit tests (parsers, renderers, ZIP writer)
 npm run test:e2e    # loads the extension in Chromium against a fake Canvas + Echo360
 npm run package     # zip the extension/ folder for the Chrome Web Store
+npm run package:firefox  # build dist/firefox/ and the Firefox ZIP for addons.mozilla.org
+npm run lint:firefox     # Mozilla's add-on checker on dist/firefox/
 ```
 
 The end-to-end test needs Playwright with Chromium.
